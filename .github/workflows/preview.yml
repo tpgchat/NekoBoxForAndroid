@@ -1,4 +1,3 @@
-
 name: Preview Build
 on:
   workflow_dispatch:
@@ -10,6 +9,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
       - name: Golang Status
         run: find buildScript libcore/*.sh | xargs cat | sha1sum > golang_status
       - name: Libcore Status
@@ -48,11 +52,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Java 21
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
       - name: Golang Status
         run: find buildScript libcore/*.sh | xargs cat | sha1sum > golang_status
       - name: Libcore Status
@@ -102,7 +106,7 @@ jobs:
           export ALIAS_PASS=123456
 
           ./run init action gradle
-          ./gradlew app:assemblePreviewRelease
+          ./gradlew app:assemblePreviewRelease --console=plain
 
           mkdir -p out_apk
           find app/build/outputs/apk -type f \( -name "*armeabi-v7a*.apk" -o -name "*arm64-v8a*.apk" \) -exec cp {} out_apk/ \;
