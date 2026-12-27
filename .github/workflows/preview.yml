@@ -24,12 +24,16 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         uses: actions/setup-go@v5
         with:
-          go-version: ^1.25
+          go-version: '1.25'
       - name: Ensure NDK 25
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           if [ ! -d "${ANDROID_HOME}/ndk/25.0.8775105" ]; then
-            yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "ndk;25.0.8775105"
+            SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+            set +o pipefail
+            yes | "${SDKMANAGER}" --licenses > /dev/null || true
+            set -o pipefail
+            "${SDKMANAGER}" "ndk;25.0.8775105"
           fi
       - name: Native Build
         if: steps.cache.outputs.cache-hit != 'true'
@@ -61,7 +65,11 @@ jobs:
       - name: Ensure NDK 25
         run: |
           if [ ! -d "${ANDROID_HOME}/ndk/25.0.8775105" ]; then
-            yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "ndk;25.0.8775105"
+            SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+            set +o pipefail
+            yes | "${SDKMANAGER}" --licenses > /dev/null || true
+            set -o pipefail
+            "${SDKMANAGER}" "ndk;25.0.8775105"
           fi
       - name: Gradle Build
         env:
